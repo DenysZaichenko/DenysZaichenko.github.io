@@ -348,7 +348,118 @@ const projects = {
     right: `
       <div class="p-section">
         <div class="p-sec-label">overview</div>
-        <div class="p-text">Solid Enemy is a systems project centered on stealth enemy AI, inspired by Metal Gear Solid. Alongside the AI, it implements an inventory system and interactive items the player uses to read and manipulate the game world.<br><br>The target is a complete guard AI loop: enemies that patrol a set territory along fixed routes, react to environmental sounds — footsteps, gunfire, disturbances — investigate and search when something seems wrong, raise the alarm on visual contact, respond to alarms raised by other guards, and open fire once the player is in sight.<br><br>Reference — Metal Gear Solid (1998): guards walk fixed patrol routes with a visible vision cone, and the alert system runs through distinct states. <strong>Alert</strong> — a guard spots the player, radios HQ, and reinforcements pour in. <strong>Evasion</strong> — line of sight is lost and guards actively sweep the area on a countdown. <strong>Caution</strong> — a lingering period of heightened alertness after the search ends. Guards also pick up on indirect cues: sounds, gunfire, wet or snowy footprints, open lockers, and bodies left in view.</div>
+        <div class="p-text">Solid Enemy is a systems project centered on stealth enemy AI, inspired by Metal Gear Solid. Alongside the AI, it implements an inventory system and interactive items the player uses to read and manipulate the game world.<br><br>The target is a complete guard AI loop: enemies that patrol a set territory along fixed routes, react to environmental sounds — footsteps, gunfire, disturbances — investigate and search when something seems wrong, raise the alarm on visual contact, respond to alarms raised by other guards, and open fire once the player is in sight.</div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-sec-label">how it works</div>
+        <div class="p-text" style="margin-bottom:16px;">Guard behavior is modeled after Metal Gear Solid's alert system: rather than a simple aware/unaware toggle, each enemy moves through distinct behavior states, and its current state determines exactly how it acts and reacts.</div>
+        <div class="p-steps">
+          <div class="p-step">
+            <div class="ps-num">01</div>
+            <div class="ps-text"><strong>Patrol</strong> — the enemy walks a set route, checking positions along the way for anything unusual.</div>
+          </div>
+          <div class="p-step">
+            <div class="ps-num">02</div>
+            <div class="ps-text"><strong>Investigate</strong> — triggered either by noticing or hearing something suspicious nearby, or by losing sight of the player after a chase. The enemy moves to the relevant location — the disturbance, or the player's last known position — and searches it across several points before standing down.</div>
+          </div>
+          <div class="p-step">
+            <div class="ps-num">03</div>
+            <div class="ps-text"><strong>Alert</strong> — the enemy is certain it has spotted the player. It gives chase while radioing other enemies on the level for backup.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-sec-label">screenshot</div>
+        <div style="border:1px solid var(--border);overflow:hidden;">
+          <img src="images/solidenemy/screenshot_solidenemy.png" alt="Solid Enemy — overview" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" onclick="openLightbox(this)" />
+          <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
+            Overview of the Solid Enemy AI StateTree
+          </div>
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-sec-label">system architecture</div>
+        <div class="p-text" style="margin-bottom:16px;">The whole system is built on top of Unreal's AIPerception component, configured with two sense configs — AI Sight Config and AI Hearing Config. Detection on top of that isn't a binary seen/not-seen flag — a custom 0–1 Awareness value tracks what's sensed, and crossing set thresholds decides which top-level state the enemy is in.</div>
+        <div class="p-feature orange">
+          <div class="pf-title">State Tree — ST_EnemyAI</div>
+          <div class="pf-desc">The AI itself is built as an Unreal State Tree, assembled from small, reusable tasks rather than one monolithic tree written per state.</div>
+        </div>
+        <div class="p-feature orange">
+          <div class="pf-title">Movement Tasks</div>
+          <div class="pf-desc">Share the same underlying "Move To" logic; only the target changes depending on the state: the current patrol point, the player's last known location, a generated search point, or the player's live position.</div>
+        </div>
+        <div class="p-feature orange">
+          <div class="pf-title">Look-Around Tasks</div>
+          <div class="pf-desc">Pause movement to scan the surroundings, and also drive side effects specific to that moment — confirming a sighting, releasing the awareness lock, or advancing to the next search point.</div>
+        </div>
+        <div class="p-feature orange">
+          <div class="pf-title">State Transitions</div>
+          <div class="pf-desc">Evaluated continuously between Patrol, Investigate, and Alert against the Awareness thresholds and state timers, rather than hardcoded per state.</div>
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-sec-label">current state</div>
+        <div class="p-text" style="margin-bottom:14px;">The following systems are functional:</div>
+        <div class="p-steps">
+          <div class="p-step"><div class="ps-num">▸</div><div class="ps-text"><strong>Three AI states</strong> — Patrol, Investigate, Alert — fully working end to end; Alert currently only chases the player, with no combat interaction yet</div></div>
+          <div class="p-step"><div class="ps-num">▸</div><div class="ps-text"><strong>Awareness-based detection</strong> — Calm / Suspicious / Confirmed</div></div>
+          <div class="p-step"><div class="ps-num">▸</div><div class="ps-text"><strong>Hearing</strong> — enemies react to footsteps on marked "loud" surfaces (gunfire noise not implemented yet)</div></div>
+          <div class="p-step"><div class="ps-num">▸</div><div class="ps-text"><strong>State indicators</strong> — a "!" / "?" icon above an enemy's head reflects its current AI state</div></div>
+          <div class="p-step"><div class="ps-num">▸</div><div class="ps-text"><strong>Soliton Radar</strong> — an interactive map centered on the player, showing enemy positions and their vision cones; a cone changes color when that enemy is Suspicious, and the map becomes unavailable entirely once an enemy goes Alert</div></div>
+          <div class="p-step"><div class="ps-num">▸</div><div class="ps-text"><strong>Test level</strong> — three enemies, each patrolling its own route and territory</div></div>
+          <div class="p-step"><div class="ps-num">▸</div><div class="ps-text"><strong>Item &amp; weapon inventories</strong> — two separate inventories, with pickup and use of the active item; per-item logic isn't implemented yet — interacting currently just displays the active item's name</div></div>
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-sec-label">media</div>
+        <div class="carousel" data-idx="0">
+          <div class="carousel-viewport">
+            <div class="carousel-track">
+              <div class="carousel-slide"><img src="images/solidenemy/media-1.png" alt="Solid Enemy — screenshot 1" onclick="openLightbox(this)" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-2.jpg" alt="Solid Enemy — screenshot 2" onclick="openLightbox(this)" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-3.png" alt="Solid Enemy — screenshot 3" onclick="openLightbox(this)" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-4.jpg" alt="Solid Enemy — screenshot 4" onclick="openLightbox(this)" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-5.jpg" alt="Solid Enemy — screenshot 5" onclick="openLightbox(this)" /></div>
+            </div>
+          </div>
+          <button class="carousel-btn prev" type="button" onclick="carouselNav(this,-1)" aria-label="Previous">‹</button>
+          <button class="carousel-btn next" type="button" onclick="carouselNav(this,1)" aria-label="Next">›</button>
+          <div class="carousel-dots">
+            <button class="carousel-dot on" type="button" onclick="carouselGo(this,0)" aria-label="Go to slide 1"></button>
+            <button class="carousel-dot" type="button" onclick="carouselGo(this,1)" aria-label="Go to slide 2"></button>
+            <button class="carousel-dot" type="button" onclick="carouselGo(this,2)" aria-label="Go to slide 3"></button>
+            <button class="carousel-dot" type="button" onclick="carouselGo(this,3)" aria-label="Go to slide 4"></button>
+            <button class="carousel-dot" type="button" onclick="carouselGo(this,4)" aria-label="Go to slide 5"></button>
+          </div>
+        </div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
+          Screenshots · AI states, Soliton Radar, and inventory system
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-sec-label">challenges &amp; solutions</div>
+        <div class="p-challenge">
+          <div class="pc-problem">Problem</div>
+          <div class="pc-title">Inconsistent Awareness Tracking</div>
+          <div class="pc-desc">The Awareness counter was calculated incorrectly: it rose and dropped too quickly and behaved inconsistently overall.</div>
+          <div class="pc-solution"><span>→ Fix:</span> More precise tuning of the underlying parameters and the State Tree itself resolved the issue.</div>
+        </div>
+      </div>
+
+      <div class="p-section">
+        <div class="p-sec-label">what's next</div>
+        <div class="p-next-list">
+          <div class="p-next-item"><div class="pni-bullet">▸</div><div class="pni-text"><strong>Combat</strong> — bullet trace and damage, plus enemy attack and HP, so Alert leads to more than just a chase</div></div>
+          <div class="p-next-item"><div class="pni-bullet">▸</div><div class="pni-text"><strong>MGS-style aim controls</strong> — hold-to-aim controls matching the original</div></div>
+          <div class="p-next-item"><div class="pni-bullet">▸</div><div class="pni-text"><strong>Gunfire detection</strong> — extending hearing to react to gunshots, not just footsteps</div></div>
+          <div class="p-next-item"><div class="pni-bullet">▸</div><div class="pni-text"><strong>Per-item logic</strong> — unique behavior for each item, beyond just displaying its name on interaction</div></div>
+        </div>
       </div>
     `
   },
@@ -409,7 +520,7 @@ const projects = {
         <div style="border:1px solid var(--border);overflow:hidden;">
           <img src="images/slashknight/screenshot_slashknight.png" alt="SlashKnight — overview" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" onclick="openLightbox(this)" />
           <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
-            Overview of the SlashKnight test level
+            Overview of the SlashKnight database
           </div>
         </div>
       </div>
