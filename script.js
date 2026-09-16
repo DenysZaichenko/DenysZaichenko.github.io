@@ -987,6 +987,52 @@ function carouselGo(dot, idx) {
   _carouselSet(dot.closest('.carousel'), idx);
 }
 
+// Carousel swipe — carousels are injected dynamically into the panel,
+// so listeners are delegated from document instead of attached per-element.
+(function () {
+  let drag = null;
+
+  document.addEventListener('touchstart', e => {
+    const viewport = e.target.closest('.carousel-viewport');
+    if (!viewport) return;
+    const carousel = viewport.closest('.carousel');
+    const track = viewport.querySelector('.carousel-track');
+    const t = e.touches[0];
+    drag = {
+      carousel, track,
+      startX: t.clientX, startY: t.clientY,
+      baseIdx: parseInt(carousel.dataset.idx, 10) || 0,
+      width: viewport.getBoundingClientRect().width || 1,
+      dx: 0, axis: null
+    };
+    track.style.transition = 'none';
+  }, { passive: true });
+
+  document.addEventListener('touchmove', e => {
+    if (!drag) return;
+    const t = e.touches[0];
+    const dx = t.clientX - drag.startX;
+    const dy = t.clientY - drag.startY;
+    if (!drag.axis) drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (drag.axis !== 'x') return;
+    e.preventDefault();
+    drag.dx = dx;
+    drag.track.style.transform = `translateX(calc(-${drag.baseIdx * 100}% + ${dx}px))`;
+  }, { passive: false });
+
+  document.addEventListener('touchend', () => {
+    if (!drag) return;
+    const { carousel, track, dx, width, baseIdx, axis } = drag;
+    track.style.transition = '';
+    if (axis === 'x' && Math.abs(dx) > Math.max(40, width * 0.15)) {
+      _carouselSet(carousel, baseIdx + (dx < 0 ? 1 : -1));
+    } else {
+      _carouselSet(carousel, baseIdx);
+    }
+    drag = null;
+  });
+})();
+
 // Lightbox — enlarge an image on click, with navigation
 const _lb = { imgs: [], idx: 0, carousel: null };
 function openLightbox(img) {

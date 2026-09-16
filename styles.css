@@ -303,7 +303,7 @@
 
     /* IMAGE CAROUSEL */
     .carousel { position:relative; border:1px solid var(--border); overflow:hidden; margin-bottom:10px; }
-    .carousel-viewport { overflow:hidden; }
+    .carousel-viewport { overflow:hidden; touch-action: pan-y; }
     .carousel-track { display:flex; transition:transform .4s cubic-bezier(.4,0,.2,1); }
     .carousel-slide { flex:0 0 100%; min-width:0; }
     .carousel-slide img { width:100%; display:block; opacity:.9; }
@@ -326,6 +326,11 @@
     }
     .carousel-dot.on { background:var(--white); }
     .carousel-slide img { cursor:zoom-in; }
+
+    @media (max-width: 640px) {
+      /* Mobile: swipe replaces the arrow buttons */
+      .carousel-btn { display: none; }
+    }
 
     /* LIGHTBOX */
     .lightbox {
