@@ -1,7 +1,12 @@
+// Everything lives inside one closure — nothing is exposed on window.
+(function () {
+'use strict';
+
 const projects = {
 
   spellforge: {
     pre: 'project_01 // mechanics system',
+    bg: 'images/art/Frieren.webp',
     left: `
       <div class="p-type mech">Mechanics System</div>
       <div class="p-title">Spellforge</div>
@@ -62,7 +67,7 @@ const projects = {
       <div class="p-section">
         <div class="p-sec-label">screenshot</div>
         <div style="border:1px solid var(--border);overflow:hidden;">
-          <img src="images/spellforge/screenshot_spellforge.png" alt="SpellForge prototype — Unreal Engine 5" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" onclick="openLightbox(this)" />
+          <img src="images/spellforge/screenshot_spellforge.png" alt="SpellForge prototype — Unreal Engine 5" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" data-act="lb-open" />
           <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
             Overview of the prototype test scene · active spell slots (left), combination slots (center), inventory grid (right)
           </div>
@@ -99,17 +104,17 @@ const projects = {
         <div class="carousel" data-idx="0">
           <div class="carousel-viewport">
             <div class="carousel-track">
-              <div class="carousel-slide"><img src="images/spellforge/media-1.jpg" alt="SpellForge — screenshot 1" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/spellforge/media-2.jpg" alt="SpellForge — screenshot 2" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/spellforge/media-3.png" alt="SpellForge — screenshot 3" onclick="openLightbox(this)" /></div>
+              <div class="carousel-slide"><img src="images/spellforge/media-1.jpg" alt="SpellForge — screenshot 1" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/spellforge/media-2.jpg" alt="SpellForge — screenshot 2" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/spellforge/media-3.png" alt="SpellForge — screenshot 3" data-act="lb-open" /></div>
             </div>
           </div>
-          <button class="carousel-btn prev" type="button" onclick="carouselNav(this,-1)" aria-label="Previous">‹</button>
-          <button class="carousel-btn next" type="button" onclick="carouselNav(this,1)" aria-label="Next">›</button>
+          <button class="carousel-btn prev" type="button" data-act="car-nav" data-dir="-1" aria-label="Previous">‹</button>
+          <button class="carousel-btn next" type="button" data-act="car-nav" data-dir="1" aria-label="Next">›</button>
           <div class="carousel-dots">
-            <button class="carousel-dot on" type="button" onclick="carouselGo(this,0)" aria-label="Go to slide 1"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,1)" aria-label="Go to slide 2"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,2)" aria-label="Go to slide 3"></button>
+            <button class="carousel-dot on" type="button" data-act="car-go" data-idx="0" aria-label="Go to slide 1"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="1" aria-label="Go to slide 2"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="2" aria-label="Go to slide 3"></button>
           </div>
         </div>
         <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:18px;">
@@ -118,7 +123,7 @@ const projects = {
         <!-- VIDEO temporarily disabled
         <div style="border:1px solid var(--border);overflow:hidden;">
           <div style="position:relative;padding-bottom:56.25%;height:0;">
-            <iframe src="https://www.youtube.com/embed/p-wCGO7fTz8" title="SpellForge — prototype demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>
+            <iframe src="https://www.youtube-nocookie.com/embed/p-wCGO7fTz8" title="SpellForge — prototype demo" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>
           </div>
           <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
             Prototype demo
@@ -139,7 +144,7 @@ const projects = {
 
       <div class="p-section">
         <div class="p-sec-label">what's next</div>
-        <div class="p-text" style="margin-bottom:14px;">Beyond these, SpellForge's combination system could serve as a foundation for a larger planned project — <a onclick="openPanel('covenant')" style="color:var(--accent);cursor:pointer;text-decoration:underline;">Covenant Of Three</a>.</div>
+        <div class="p-text" style="margin-bottom:14px;">Beyond these, SpellForge's combination system could serve as a foundation for a larger planned project — <a data-act="panel" data-id="covenant" style="color:var(--accent);cursor:pointer;text-decoration:underline;">Covenant Of Three</a>.</div>
         <div class="p-next-list">
           <div class="p-next-item"><div class="pni-bullet">▸</div><div class="pni-text"><strong>Expanded spell database</strong> — more elemental types, broader spell variety, detailed spell properties (damage, range, effects)</div></div>
           <div class="p-next-item"><div class="pni-bullet">▸</div><div class="pni-text"><strong>Character stats system</strong> — base characteristics that interact with equipped spells and items</div></div>
@@ -151,6 +156,8 @@ const projects = {
 
   nemesis: {
     pre: 'project_05 // mechanics system',
+    bg: 'images/art/nemesis-bg.png',
+    bgClass: 'art-wide',
     left: `
       <div class="p-type mech">Mechanics System</div>
       <div class="p-title">Nemesis</div>
@@ -216,7 +223,7 @@ const projects = {
       <div class="p-section">
         <div class="p-sec-label">screenshot</div>
         <div style="border:1px solid var(--border);overflow:hidden;">
-          <img src="images/nemesis/screenshot_nemesis.png" alt="Nemesis — overview" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" onclick="openLightbox(this)" />
+          <img src="images/nemesis/screenshot_nemesis.png" alt="Nemesis — overview" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" data-act="lb-open" />
           <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
             Overview of the Nemesis inventory system
           </div>
@@ -258,25 +265,25 @@ const projects = {
         <div class="carousel" data-idx="0">
           <div class="carousel-viewport">
             <div class="carousel-track">
-              <div class="carousel-slide"><img src="images/nemesis/media-1.png" alt="Nemesis — screenshot 1" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/nemesis/media-2.png" alt="Nemesis — screenshot 2" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/nemesis/media-3.png" alt="Nemesis — screenshot 3" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/nemesis/media-4.png" alt="Nemesis — screenshot 4" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/nemesis/media-5.png" alt="Nemesis — screenshot 5" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/nemesis/media-6.png" alt="Nemesis — screenshot 6" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/nemesis/media-7.png" alt="Nemesis — screenshot 7" onclick="openLightbox(this)" /></div>
+              <div class="carousel-slide"><img src="images/nemesis/media-1.png" alt="Nemesis — screenshot 1" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/nemesis/media-2.png" alt="Nemesis — screenshot 2" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/nemesis/media-3.png" alt="Nemesis — screenshot 3" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/nemesis/media-4.png" alt="Nemesis — screenshot 4" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/nemesis/media-5.png" alt="Nemesis — screenshot 5" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/nemesis/media-6.png" alt="Nemesis — screenshot 6" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/nemesis/media-7.png" alt="Nemesis — screenshot 7" data-act="lb-open" /></div>
             </div>
           </div>
-          <button class="carousel-btn prev" type="button" onclick="carouselNav(this,-1)" aria-label="Previous">‹</button>
-          <button class="carousel-btn next" type="button" onclick="carouselNav(this,1)" aria-label="Next">›</button>
+          <button class="carousel-btn prev" type="button" data-act="car-nav" data-dir="-1" aria-label="Previous">‹</button>
+          <button class="carousel-btn next" type="button" data-act="car-nav" data-dir="1" aria-label="Next">›</button>
           <div class="carousel-dots">
-            <button class="carousel-dot on" type="button" onclick="carouselGo(this,0)" aria-label="Go to slide 1"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,1)" aria-label="Go to slide 2"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,2)" aria-label="Go to slide 3"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,3)" aria-label="Go to slide 4"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,4)" aria-label="Go to slide 5"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,5)" aria-label="Go to slide 6"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,6)" aria-label="Go to slide 7"></button>
+            <button class="carousel-dot on" type="button" data-act="car-go" data-idx="0" aria-label="Go to slide 1"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="1" aria-label="Go to slide 2"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="2" aria-label="Go to slide 3"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="3" aria-label="Go to slide 4"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="4" aria-label="Go to slide 5"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="5" aria-label="Go to slide 6"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="6" aria-label="Go to slide 7"></button>
           </div>
         </div>
         <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
@@ -308,6 +315,7 @@ const projects = {
 
   solidenemy: {
     pre: 'project_06 // mechanics system',
+    bg: 'images/art/snake.webp',
     left: `
       <div class="p-type mech">Mechanics System</div>
       <div class="p-title">Solid Enemy</div>
@@ -373,7 +381,7 @@ const projects = {
       <div class="p-section">
         <div class="p-sec-label">screenshot</div>
         <div style="border:1px solid var(--border);overflow:hidden;">
-          <img src="images/solidenemy/screenshot_solidenemy.png" alt="Solid Enemy — overview" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" onclick="openLightbox(this)" />
+          <img src="images/solidenemy/screenshot_solidenemy.png" alt="Solid Enemy — overview" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" data-act="lb-open" />
           <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
             Overview of the Solid Enemy AI StateTree
           </div>
@@ -420,21 +428,21 @@ const projects = {
         <div class="carousel" data-idx="0">
           <div class="carousel-viewport">
             <div class="carousel-track">
-              <div class="carousel-slide"><img src="images/solidenemy/media-1.png" alt="Solid Enemy — screenshot 1" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/solidenemy/media-2.jpg" alt="Solid Enemy — screenshot 2" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/solidenemy/media-3.png" alt="Solid Enemy — screenshot 3" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/solidenemy/media-4.jpg" alt="Solid Enemy — screenshot 4" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/solidenemy/media-5.jpg" alt="Solid Enemy — screenshot 5" onclick="openLightbox(this)" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-1.png" alt="Solid Enemy — screenshot 1" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-2.jpg" alt="Solid Enemy — screenshot 2" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-3.png" alt="Solid Enemy — screenshot 3" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-4.jpg" alt="Solid Enemy — screenshot 4" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/solidenemy/media-5.jpg" alt="Solid Enemy — screenshot 5" data-act="lb-open" /></div>
             </div>
           </div>
-          <button class="carousel-btn prev" type="button" onclick="carouselNav(this,-1)" aria-label="Previous">‹</button>
-          <button class="carousel-btn next" type="button" onclick="carouselNav(this,1)" aria-label="Next">›</button>
+          <button class="carousel-btn prev" type="button" data-act="car-nav" data-dir="-1" aria-label="Previous">‹</button>
+          <button class="carousel-btn next" type="button" data-act="car-nav" data-dir="1" aria-label="Next">›</button>
           <div class="carousel-dots">
-            <button class="carousel-dot on" type="button" onclick="carouselGo(this,0)" aria-label="Go to slide 1"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,1)" aria-label="Go to slide 2"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,2)" aria-label="Go to slide 3"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,3)" aria-label="Go to slide 4"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,4)" aria-label="Go to slide 5"></button>
+            <button class="carousel-dot on" type="button" data-act="car-go" data-idx="0" aria-label="Go to slide 1"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="1" aria-label="Go to slide 2"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="2" aria-label="Go to slide 3"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="3" aria-label="Go to slide 4"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="4" aria-label="Go to slide 5"></button>
           </div>
         </div>
         <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
@@ -467,6 +475,7 @@ const projects = {
 
   slasherknight: {
     pre: 'project_02 // mechanics system',
+    bg: 'images/art/dante-bg.png',
     left: `
       <div class="p-type mech">Mechanics System</div>
       <div class="p-title">SlashKnight</div>
@@ -518,7 +527,7 @@ const projects = {
       <div class="p-section">
         <div class="p-sec-label">screenshot</div>
         <div style="border:1px solid var(--border);overflow:hidden;">
-          <img src="images/slashknight/screenshot_slashknight.png" alt="SlashKnight — overview" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" onclick="openLightbox(this)" />
+          <img src="images/slashknight/screenshot_slashknight.png" alt="SlashKnight — overview" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" data-act="lb-open" />
           <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
             Overview of the SlashKnight database
           </div>
@@ -557,21 +566,21 @@ const projects = {
         <div class="carousel" data-idx="0">
           <div class="carousel-viewport">
             <div class="carousel-track">
-              <div class="carousel-slide"><img src="images/slashknight/media-1.png" alt="SlashKnight — screenshot 1" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/slashknight/media-2.png" alt="SlashKnight — screenshot 2" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/slashknight/media-3.png" alt="SlashKnight — screenshot 3" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/slashknight/media-4.png" alt="SlashKnight — screenshot 4" onclick="openLightbox(this)" /></div>
-              <div class="carousel-slide"><img src="images/slashknight/media-5.png" alt="SlashKnight — screenshot 5" onclick="openLightbox(this)" /></div>
+              <div class="carousel-slide"><img src="images/slashknight/media-1.png" alt="SlashKnight — screenshot 1" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/slashknight/media-2.png" alt="SlashKnight — screenshot 2" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/slashknight/media-3.png" alt="SlashKnight — screenshot 3" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/slashknight/media-4.png" alt="SlashKnight — screenshot 4" data-act="lb-open" /></div>
+              <div class="carousel-slide"><img src="images/slashknight/media-5.png" alt="SlashKnight — screenshot 5" data-act="lb-open" /></div>
             </div>
           </div>
-          <button class="carousel-btn prev" type="button" onclick="carouselNav(this,-1)" aria-label="Previous">‹</button>
-          <button class="carousel-btn next" type="button" onclick="carouselNav(this,1)" aria-label="Next">›</button>
+          <button class="carousel-btn prev" type="button" data-act="car-nav" data-dir="-1" aria-label="Previous">‹</button>
+          <button class="carousel-btn next" type="button" data-act="car-nav" data-dir="1" aria-label="Next">›</button>
           <div class="carousel-dots">
-            <button class="carousel-dot on" type="button" onclick="carouselGo(this,0)" aria-label="Go to slide 1"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,1)" aria-label="Go to slide 2"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,2)" aria-label="Go to slide 3"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,3)" aria-label="Go to slide 4"></button>
-            <button class="carousel-dot" type="button" onclick="carouselGo(this,4)" aria-label="Go to slide 5"></button>
+            <button class="carousel-dot on" type="button" data-act="car-go" data-idx="0" aria-label="Go to slide 1"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="1" aria-label="Go to slide 2"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="2" aria-label="Go to slide 3"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="3" aria-label="Go to slide 4"></button>
+            <button class="carousel-dot" type="button" data-act="car-go" data-idx="4" aria-label="Go to slide 5"></button>
           </div>
         </div>
         <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;margin-bottom:18px;">
@@ -580,7 +589,7 @@ const projects = {
         <!-- VIDEO temporarily disabled
         <div style="border:1px solid var(--border);overflow:hidden;">
           <div style="position:relative;padding-bottom:56.25%;height:0;">
-            <iframe src="https://www.youtube.com/embed/UiFyUmJVRhM" title="SlashKnight — prototype demo" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>
+            <iframe src="https://www.youtube-nocookie.com/embed/UiFyUmJVRhM" title="SlashKnight — prototype demo" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;"></iframe>
           </div>
           <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
             SlashKnight prototype demo · complete build · all mechanics implemented
@@ -615,6 +624,7 @@ const projects = {
 
   bloodveil: {
     pre: 'project_03 // game design document',
+    bg: 'images/art/vampire-bg.png',
     left: `
       <div class="p-type gdd">GDD</div>
       <div class="p-title">Project:<br>Bloodveil</div>
@@ -780,6 +790,7 @@ const projects = {
 
   covenant: {
     pre: 'project_04 // mechanics design document',
+    bg: 'images/art/magicka-bg.png',
     left: `
       <div class="p-type gdd">MDD</div>
       <div class="p-title">Project:<br>Covenant Of Three</div>
@@ -897,6 +908,7 @@ const projects = {
 
   cot: {
     pre: 'future_project_01 // Mechanics System',
+    bg: 'images/art/magicka-bg.png',
     left: `
       <div class="proj-type mech">Mechanics System</div>
       <div class="p-title">Covenant Of Three</div>
@@ -913,7 +925,7 @@ const projects = {
     right: `
       <div class="p-section">
         <div class="p-sec-label">overview</div>
-        <div class="p-text">Covenant Of Three is a tactical turn-based RPG built directly from an existing design document — the MDD, <a onclick="openPanel('covenant')" style="color:var(--accent);cursor:pointer;text-decoration:underline;">Project: Covenant Of Three</a> — which defines its core systems, combat structure, and gameplay philosophy.<br><br>The player commands a three-member squad — a Mage, a Warrior, and a Scholar — each with a distinct combat role and its own mechanics and resources. Combat is turn-based, and every decision carries a direct mechanical consequence: success depends on understanding how the three roles interact, not on raw stats.</div>
+        <div class="p-text">Covenant Of Three is a tactical turn-based RPG built directly from an existing design document — the MDD, <a data-act="panel" data-id="covenant" style="color:var(--accent);cursor:pointer;text-decoration:underline;">Project: Covenant Of Three</a> — which defines its core systems, combat structure, and gameplay philosophy.<br><br>The player commands a three-member squad — a Mage, a Warrior, and a Scholar — each with a distinct combat role and its own mechanics and resources. Combat is turn-based, and every decision carries a direct mechanical consequence: success depends on understanding how the three roles interact, not on raw stats.</div>
       </div>
     `
   },
@@ -936,13 +948,13 @@ const projects = {
     right: `
       <div class="p-section">
         <div class="p-sec-label">overview</div>
-        <div class="p-text">White Wolf is a planned project inspired by the original Witcher (2007), developed in Unreal Engine 5. The main priority is a character progression system built around equipment and growth: different armor pieces provide different defense values, different weapons deal different damage, and a skill tree drives character progression, following the structure of the original game.<br><br>As a supporting mechanic, the project would implement a swordplay system modeled on the original's three combat styles — Strong Style for slow, heavily armored opponents, Fast Style for quick enemies, and Group Style for fighting several enemies at once. <a onclick="openPanel('slasherknight')" style="color:var(--accent);cursor:pointer;text-decoration:underline;">SlashKnight</a>'s existing combo-pattern system is a natural base to build these style-specific attack combinations on.</div>
+        <div class="p-text">White Wolf is a planned project inspired by the original Witcher (2007), developed in Unreal Engine 5. The main priority is a character progression system built around equipment and growth: different armor pieces provide different defense values, different weapons deal different damage, and a skill tree drives character progression, following the structure of the original game.<br><br>As a supporting mechanic, the project would implement a swordplay system modeled on the original's three combat styles — Strong Style for slow, heavily armored opponents, Fast Style for quick enemies, and Group Style for fighting several enemies at once. <a data-act="panel" data-id="slasherknight" style="color:var(--accent);cursor:pointer;text-decoration:underline;">SlashKnight</a>'s existing combo-pattern system is a natural base to build these style-specific attack combinations on.</div>
       </div>
 
       <div class="p-section">
         <div class="p-sec-label">screenshot</div>
         <div style="border:1px solid var(--border);overflow:hidden;">
-          <img src="images/whitewolf/screenshot_whitewolf.webp" alt="White Wolf — concept" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" onclick="openLightbox(this)" />
+          <img src="images/whitewolf/screenshot_whitewolf.webp" alt="White Wolf — concept" style="width:100%;display:block;opacity:.9;cursor:zoom-in;" data-act="lb-open" />
           <div style="padding:10px 14px;border-top:1px solid var(--border);font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;">
             White Wolf
           </div>
@@ -953,9 +965,19 @@ const projects = {
 };
 
 function openPanel(id) {
-  const p = projects[id];
+  const p = Object.prototype.hasOwnProperty.call(projects, id) ? projects[id] : null;
   if (!p) return;
   document.getElementById('panel-pre').textContent = p.pre;
+  const bgBox = document.getElementById('panel-bg');
+  bgBox.textContent = '';
+  if (p.bg) {
+    const bgImg = document.createElement('img');
+    bgImg.className = 'art-bg ' + (p.bgClass || '');
+    bgImg.alt = '';
+    bgImg.addEventListener('error', () => bgImg.remove());
+    bgImg.src = p.bg;
+    bgBox.appendChild(bgImg);
+  }
   document.getElementById('panel-body').innerHTML =
     `<div class="panel-left">${p.left}</div><div class="panel-right">${p.right}</div>`;
   document.querySelector('.panel-scroll').scrollTop = 0;
@@ -1063,6 +1085,26 @@ function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
 }
 
+// Click handling — one delegated listener instead of inline onclick="…"
+// attributes, so the page works under a strict Content-Security-Policy
+// (script-src 'self') that blocks any injected inline script.
+const _actions = {
+  'panel':       el => openPanel(el.dataset.id),
+  'panel-close': () => closePanel(),
+  'lb-open':     el => openLightbox(el),
+  'lb-close':    () => closeLightbox(),
+  'lb-nav':      el => lightboxNav(parseInt(el.dataset.dir, 10) || 0),
+  'car-nav':     el => carouselNav(el, parseInt(el.dataset.dir, 10) || 0),
+  'car-go':      el => carouselGo(el, parseInt(el.dataset.idx, 10) || 0),
+  'noop':        () => {}
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const run = Object.prototype.hasOwnProperty.call(_actions, el.dataset.act) && _actions[el.dataset.act];
+  if (run) run(el);
+});
+
 document.addEventListener('keydown', e => {
   const lbOpen = document.getElementById('lightbox').classList.contains('open');
   if (e.key === 'Escape') { lbOpen ? closeLightbox() : closePanel(); return; }
@@ -1078,6 +1120,17 @@ _panel.addEventListener('touchstart', e => { _touchStartY = e.touches[0].clientY
 _panel.addEventListener('touchend', e => {
   if (e.changedTouches[0].clientY - _touchStartY > 80) closePanel();
 }, { passive: true });
+
+// ── Email link ────────────────────────────────
+// The address is kept in two pieces in the markup and joined here,
+// so scrapers that read raw HTML never see a complete address.
+(function () {
+  const a = document.getElementById('mail-link');
+  if (!a || !a.dataset.u || !a.dataset.d) return;
+  const addr = a.dataset.u + '@' + a.dataset.d;
+  a.textContent = addr;
+  a.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(addr);
+})();
 
 // ── Scroll reveal ─────────────────────────────
 // Sections and their items fade up in order — the batch already on screen
@@ -1134,4 +1187,6 @@ _panel.addEventListener('touchend', e => {
     window.removeEventListener('scroll', flushRemaining);
   };
   window.addEventListener('scroll', flushRemaining, { passive: true });
+})();
+
 })();

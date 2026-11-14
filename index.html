@@ -3,35 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Security policy: only this site's own script may run (no inline or third-party JS),
+       resources load only from the listed hosts, forms and plugins are disabled. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Denys Zaichenko — Aspiring Game Designer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
 
-<div class="overlay" id="overlay" onclick="closePanel()"></div>
+<!-- turns any image into blue line art: outer silhouette + inner contours, no fill (used by .art-bg) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lineart" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <!-- inner contours: edge detection on brightness -->
+    <feColorMatrix in="SourceGraphic" type="matrix" result="gray"
+      values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" />
+    <feConvolveMatrix in="gray" order="3" preserveAlpha="true" result="edges"
+      kernelMatrix="-1 -1 -1  -1 8 -1  -1 -1 -1" />
+    <feColorMatrix in="edges" type="matrix" result="edgeAlpha"
+      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 1.6 1.6 0 -.22" />
+    <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside" />
+    <feComposite in="edgeAlpha" in2="inside" operator="in" result="inner" />
+    <!-- outer silhouette line -->
+    <feMorphology in="SourceAlpha" operator="erode" radius="1" result="shrunk" />
+    <feComposite in="SourceAlpha" in2="shrunk" operator="out" result="outline" />
+    <feMerge result="lines"><feMergeNode in="outline" /><feMergeNode in="inner" /></feMerge>
+    <!-- paint the lines in the site's accent blue -->
+    <feFlood flood-color="#00bfff" />
+    <feComposite in2="lines" operator="in" />
+  </filter>
+</svg>
+
+<div class="overlay" id="overlay" data-act="panel-close"></div>
 
 <div class="panel" id="panel">
-  <div class="panel-handle" onclick="closePanel()"><span></span></div>
+  <div class="panel-bg" id="panel-bg" aria-hidden="true"></div>
+  <div class="panel-handle" data-act="panel-close"><span></span></div>
   <div class="panel-bar">
     <div class="panel-bar-left">
       <div class="panel-pre" id="panel-pre">project</div>
     </div>
-    <button class="panel-close" onclick="closePanel()">✕</button>
+    <button class="panel-close" data-act="panel-close">✕</button>
   </div>
   <div class="panel-scroll">
     <div class="panel-inner" id="panel-body"></div>
   </div>
 </div>
 
-<div class="lightbox" id="lightbox" onclick="closeLightbox()">
-  <button class="lightbox-close" type="button" onclick="closeLightbox()" aria-label="Close">✕</button>
-  <button class="lightbox-nav prev" type="button" onclick="event.stopPropagation();lightboxNav(-1)" aria-label="Previous">‹</button>
-  <img id="lightbox-img" src="" alt="" onclick="event.stopPropagation()" />
-  <button class="lightbox-nav next" type="button" onclick="event.stopPropagation();lightboxNav(1)" aria-label="Next">›</button>
+<div class="lightbox" id="lightbox" data-act="lb-close">
+  <button class="lightbox-close" type="button" data-act="lb-close" aria-label="Close">✕</button>
+  <button class="lightbox-nav prev" type="button" data-act="lb-nav" data-dir="-1" aria-label="Previous">‹</button>
+  <img id="lightbox-img" src="" alt="" data-act="noop" />
+  <button class="lightbox-nav next" type="button" data-act="lb-nav" data-dir="1" aria-label="Next">›</button>
 </div>
 
 <header>
@@ -75,7 +102,7 @@
     <div class="sec-head reveal">projects</div>
     <div class="proj-list">
 
-      <div class="proj reveal" data-color="orange" onclick="openPanel('spellforge')">
+      <div class="proj reveal" data-color="orange" data-act="panel" data-id="spellforge">
         <div class="proj-idx">01</div>
         <div>
           <div class="proj-type mech">Mechanics System</div>
@@ -88,7 +115,7 @@
         </div>
       </div>
 
-      <div class="proj reveal" data-color="orange" onclick="openPanel('slasherknight')">
+      <div class="proj reveal" data-color="orange" data-act="panel" data-id="slasherknight">
         <div class="proj-idx">02</div>
         <div>
           <div class="proj-type mech">Mechanics System</div>
@@ -101,7 +128,7 @@
         </div>
       </div>
 
-      <div class="proj reveal" data-color="gold" onclick="openPanel('bloodveil')">
+      <div class="proj reveal" data-color="gold" data-act="panel" data-id="bloodveil">
         <div class="proj-idx">03</div>
         <div>
           <div class="proj-type gdd">GDD</div>
@@ -114,7 +141,7 @@
         </div>
       </div>
 
-      <div class="proj reveal" data-color="gold" onclick="openPanel('covenant')">
+      <div class="proj reveal" data-color="gold" data-act="panel" data-id="covenant">
         <div class="proj-idx">04</div>
         <div>
           <div class="proj-type gdd">MDD</div>
@@ -127,7 +154,7 @@
         </div>
       </div>
 
-      <div class="proj reveal" data-color="orange" onclick="openPanel('nemesis')">
+      <div class="proj reveal" data-color="orange" data-act="panel" data-id="nemesis">
         <div class="proj-idx">05</div>
         <div>
           <div class="proj-type mech">Mechanics System</div>
@@ -140,7 +167,7 @@
         </div>
       </div>
 
-      <div class="proj reveal" data-color="orange" onclick="openPanel('solidenemy')">
+      <div class="proj reveal" data-color="orange" data-act="panel" data-id="solidenemy">
         <div class="proj-idx">06</div>
         <div>
           <div class="proj-type mech">Mechanics System</div>
@@ -184,7 +211,7 @@
     <div class="sec-head reveal">future projects</div>
     <div class="future-list">
 
-      <div class="future-proj reveal" onclick="openPanel('cot')">
+      <div class="future-proj reveal" data-act="panel" data-id="cot">
         <div class="future-idx">01</div>
         <div>
           <div class="future-type">Mechanics System</div>
@@ -197,7 +224,7 @@
         </div>
       </div>
 
-      <div class="future-proj reveal" onclick="openPanel('whitewolf')">
+      <div class="future-proj reveal" data-act="panel" data-id="whitewolf">
         <div class="future-idx">02</div>
         <div>
           <div class="future-type">Mechanics System</div>
@@ -218,19 +245,20 @@
     <div class="contact-grid">
       <div class="contact-item reveal">
         <div class="ci-label">email</div>
-        <div class="ci-val"><a href="https://mail.google.com/mail/?view=cm&fs=1&to=den.dz2004@gmail.com" target="_blank">den.dz2004@gmail.com</a></div>
+        <div class="ci-val"><!-- address is assembled by script.js so spam bots can't scrape it from the markup -->
+          <a id="mail-link" data-u="den.dz2004" data-d="gmail.com" target="_blank" rel="noopener noreferrer">den.dz2004 (at) gmail.com</a></div>
       </div>
       <div class="contact-item reveal">
         <div class="ci-label">discord</div>
-        <div class="ci-val empty"><a href="https://discord.com/users/fallen_angel_6922" target="_blank">DeNYs</a></div>
+        <div class="ci-val empty"><a href="https://discord.com/users/fallen_angel_6922" target="_blank" rel="noopener noreferrer">DeNYs</a></div>
       </div>
       <div class="contact-item reveal">
         <div class="ci-label">steam</div>
-        <div class="ci-val empty"><a href="https://steamcommunity.com/profiles/76561199029068164/" target="_blank">fallen Angel</a></div>
+        <div class="ci-val empty"><a href="https://steamcommunity.com/profiles/76561199029068164/" target="_blank" rel="noopener noreferrer">fallen Angel</a></div>
       </div>
       <div class="contact-item reveal">
         <div class="ci-label">linkedin</div>
-        <div class="ci-val empty"><a href="https://www.linkedin.com/in/denys-zaichenko-74b7bb29b/" target="_blank">Denys Zaichenko</a></div>
+        <div class="ci-val empty"><a href="https://www.linkedin.com/in/denys-zaichenko-74b7bb29b/" target="_blank" rel="noopener noreferrer">Denys Zaichenko</a></div>
       </div>
     </div>
   </section>
@@ -242,7 +270,6 @@
 
 </div>
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>
