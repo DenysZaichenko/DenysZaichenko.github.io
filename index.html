@@ -1,58 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tab="profile">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: blob:; font-src &#39;self&#39; data:; connect-src &#39;self&#39; data: blob:; worker-src &#39;self&#39; blob:; frame-src https://www.youtube-nocookie.com; object-src &#39;none&#39;; base-uri &#39;self&#39;; form-action &#39;none&#39;">
+
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- Security policy: only this site's own script may run (no inline or third-party JS),
-       resources load only from the listed hosts, forms and plugins are disabled. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090c" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>Denys Zaichenko — Aspiring Game Designer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
-  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+  <meta name="description" content="Résumé and projects of Denys Zaichenko, an aspiring game designer." />
+  <link rel="icon" type="image/png" href="images/favicon.png" />
+  <script type="module" crossorigin src="./assets/index-B6aRucDN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-5zdIkfT9.css">
 </head>
 <body>
 
-<!-- turns any image into blue line art: outer silhouette + inner contours, no fill (used by .art-bg) -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="lineart" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
-    <!-- inner contours: edge detection on brightness -->
-    <feColorMatrix in="SourceGraphic" type="matrix" result="gray"
-      values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" />
-    <feConvolveMatrix in="gray" order="3" preserveAlpha="true" result="edges"
-      kernelMatrix="-1 -1 -1  -1 8 -1  -1 -1 -1" />
-    <feColorMatrix in="edges" type="matrix" result="edgeAlpha"
-      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 1.6 1.6 0 -.22" />
-    <feMorphology in="SourceAlpha" operator="erode" radius="2" result="inside" />
-    <feComposite in="edgeAlpha" in2="inside" operator="in" result="inner" />
-    <!-- outer silhouette line -->
-    <feMorphology in="SourceAlpha" operator="erode" radius="1" result="shrunk" />
-    <feComposite in="SourceAlpha" in2="shrunk" operator="out" result="outline" />
-    <feMerge result="lines"><feMergeNode in="outline" /><feMergeNode in="inner" /></feMerge>
-    <!-- paint the lines in the site's accent blue -->
-    <feFlood flood-color="#00bfff" />
-    <feComposite in2="lines" operator="in" />
-  </filter>
-</svg>
-
-<div class="overlay" id="overlay" data-act="panel-close"></div>
-
-<div class="panel" id="panel">
-  <div class="panel-bg" id="panel-bg" aria-hidden="true"></div>
-  <div class="panel-handle" data-act="panel-close"><span></span></div>
-  <div class="panel-bar">
-    <div class="panel-bar-left">
-      <div class="panel-pre" id="panel-pre">project</div>
-    </div>
-    <button class="panel-close" data-act="panel-close">✕</button>
-  </div>
-  <div class="panel-scroll">
-    <div class="panel-inner" id="panel-body"></div>
-  </div>
-</div>
+<!-- background: shadergradient canvas, then a shade that keeps text areas dark -->
+<div class="scene" id="scene" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
 
 <div class="lightbox" id="lightbox" data-act="lb-close">
   <button class="lightbox-close" type="button" data-act="lb-close" aria-label="Close">✕</button>
@@ -61,215 +26,111 @@
   <button class="lightbox-nav next" type="button" data-act="lb-nav" data-dir="1" aria-label="Next">›</button>
 </div>
 
-<header>
-  <nav>
-    <a href="#about" class="logo">cd://zaichenko</a>
-    <ul class="nav-links">
-      <li><a href="#about">about</a></li>
-      <li><a href="#projects">projects</a></li>
-      <li><a href="#current">current</a></li>
-      <li><a href="#future">future</a></li>
-      <li><a href="#contact">contact</a></li>
-    </ul>
-  </nav>
-</header>
+<div class="game" id="game">
 
-<div class="page">
+  <header class="top">
+    <div class="loc">cd://zaichenko</div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="key" type="button" data-act="tab-step" data-dir="-1" aria-label="Previous tab, key Q">Q</button>
+      <button class="tab-btn" type="button" data-act="tab" data-tab="journal">Journal</button>
+      <button class="tab-btn on" type="button" data-act="tab" data-tab="profile">Profile</button>
+      <button class="tab-btn" type="button" data-act="tab" data-tab="comms">Contact</button>
+      <button class="key" type="button" data-act="tab-step" data-dir="1" aria-label="Next tab, key E">E</button>
+    </nav>
+    <div class="clock" id="clock"></div>
+  </header>
 
-  <section id="about">
-    <div>
-      <div class="hero-pre">// aspiring game designer</div>
-      <div class="hero-name">DENYS <span class="dim">ZAICHENKO</span></div>
-      <div class="hero-bio">
-        I love playing games — but lately I've become fascinated by how<br>
-        they work from the inside. My goal is to build the game of my dreams<br>
-        and share that joy with fellow players who feel the same way.
+  <main class="stage">
+
+    <!-- JOURNAL: projects as missions -->
+    <section class="tab journal" id="tab-journal" hidden>
+      <aside class="list" id="list" aria-label="Missions"></aside>
+      <div class="stage-art" id="stage-art" aria-hidden="true"></div>
+      <article class="detail" id="detail"></article>
+    </section>
+
+    <!-- PROFILE: about + current project -->
+    <section class="tab" id="tab-profile">
+      <div class="sheet">
+        <div class="col">
+          <div class="lbl lbl-cy">// aspiring game designer</div>
+          <h1 class="who">Denys <span>Zaichenko</span></h1>
+          <p class="lead">
+            I love playing games — but lately I've become fascinated by how they work from the inside.
+            My goal is to build the game of my dreams and share that joy with fellow players who feel the same way.
+          </p>
+          <div class="lbl">Perks</div>
+          <ul class="perks">
+            <li>Game design</li>
+            <li>Narrative design</li>
+            <li>Level design</li>
+            <li>Gameplay systems</li>
+          </ul>
+          <div class="actions">
+            <a href="files/cv.pdf" download="Denys_Zaichenko_CV.pdf" class="btn btn-primary">Download CV</a>
+            <button type="button" class="btn btn-ghost" data-act="tab" data-tab="journal">Open journal</button>
+          </div>
+        </div>
+        <div class="col">
+          <div class="lbl">Record</div>
+          <div class="stats">
+            <div><b>7</b><span class="lbl">Projects</span></div>
+            <div><b>4</b><span class="lbl">Completed</span></div>
+            <div><b>3</b><span class="lbl">In development</span></div>
+            <div><b>2</b><span class="lbl">Planned</span></div>
+          </div>
+
+          <div class="lbl track-lbl">// actively working on</div>
+          <div class="track c-mech">
+            <div class="track-head">
+              <h2>Solid Enemy</h2>
+              <span class="track-st"><span class="sd sd-orange"></span>in dev</span>
+            </div>
+            <ul class="chips"><li>Stealth / Action</li><li>Unreal Engine 5</li><li>Enemy AI</li></ul>
+            <p>
+              A systems project centered on stealth enemy AI, inspired by Metal Gear Solid.
+              Building the full guard loop — patrol routes, reaction to environmental sound, player search,
+              raising and responding to alarms, and open fire on contact — alongside an inventory system and interactive items.
+            </p>
+            <div class="lbl">Project progress · 70%</div>
+            <div class="bar"><i style="width:70%"></i></div>
+            <button type="button" class="link" data-act="panel" data-id="solidenemy">Open mission →</button>
+          </div>
+        </div>
       </div>
-      <div class="hero-tags">
-        <span class="tag on">game design</span>
-        <span class="tag on">narrative design</span>
-        <span class="tag on">level design</span>
-        <span class="tag on">gameplay systems</span>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="tab" id="tab-comms" hidden>
+      <div class="sheet">
+        <div class="col">
+          <div class="lbl">Channels</div>
+          <!-- address is assembled by app.js so spam bots can't scrape it from the markup -->
+          <a class="ch" id="mail-link" data-u="den.dz2004" data-d="gmail.com" target="_blank" rel="noopener noreferrer"><span class="lbl">Email</span><strong>den.dz2004 (at) gmail.com</strong><span class="go">write →</span></a>
+          <a class="ch" href="https://discord.com/users/fallen_angel_6922" target="_blank" rel="noopener noreferrer"><span class="lbl">Discord</span><strong>DeNYs</strong><span class="go">open →</span></a>
+          <a class="ch" href="https://steamcommunity.com/profiles/76561199029068164/" target="_blank" rel="noopener noreferrer"><span class="lbl">Steam</span><strong>fallen Angel</strong><span class="go">open →</span></a>
+          <a class="ch" href="https://www.linkedin.com/in/denys-zaichenko-74b7bb29b/" target="_blank" rel="noopener noreferrer"><span class="lbl">LinkedIn</span><strong>Denys Zaichenko</strong><span class="go">open →</span></a>
+        </div>
+        <div class="col">
+          <div class="lbl">Items</div>
+          <a class="ch" href="files/cv.pdf" download="Denys_Zaichenko_CV.pdf"><span class="lbl">File</span><strong>Denys_Zaichenko_CV.pdf</strong><span class="go">download ↓</span></a>
+        </div>
       </div>
+    </section>
+
+  </main>
+
+  <footer class="hints">
+    <div class="hint-keys">
+      <span id="hint-ud-box"><kbd>↑</kbd><kbd>↓</kbd> <span id="hint-ud">Select mission</span></span>
+      <span id="hint-lr-box"><kbd>←</kbd><kbd>→</kbd> <span id="hint-lr">Read mission</span></span>
+      <span id="hint-enter-box" hidden><kbd>Enter</kbd> <span id="hint-enter">Open link</span></span>
+      <span id="hint-esc-box"><kbd>Esc</kbd> Close image</span>
     </div>
-    <div class="hero-right">
-      <a href="files/cv.pdf" download="Denys_Zaichenko_CV.pdf" class="btn btn-primary">Download CV</a>
-      <a href="#projects" class="btn btn-ghost">View Projects</a>
-    </div>
-  </section>
-
-  <section id="projects">
-    <div class="sec-head reveal">projects</div>
-    <div class="proj-list">
-
-      <div class="proj reveal" data-color="orange" data-act="panel" data-id="spellforge">
-        <div class="proj-idx">01</div>
-        <div>
-          <div class="proj-type mech">Mechanics System</div>
-          <div class="proj-title">Spellforge</div>
-          <div class="proj-desc">roguelike · spell combination system</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:16px">
-          <div class="proj-status"><span class="sd sd-orange"></span>in dev</div>
-          <div class="proj-arrow">→</div>
-        </div>
-      </div>
-
-      <div class="proj reveal" data-color="orange" data-act="panel" data-id="slasherknight">
-        <div class="proj-idx">02</div>
-        <div>
-          <div class="proj-type mech">Mechanics System</div>
-          <div class="proj-title">SlashKnight</div>
-          <div class="proj-desc">action · combo pattern recognition system</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:16px">
-          <div class="proj-status"><span class="sd sd-green"></span>complete</div>
-          <div class="proj-arrow">→</div>
-        </div>
-      </div>
-
-      <div class="proj reveal" data-color="gold" data-act="panel" data-id="bloodveil">
-        <div class="proj-idx">03</div>
-        <div>
-          <div class="proj-type gdd">GDD</div>
-          <div class="proj-title">Project: Bloodveil</div>
-          <div class="proj-desc">mechanics · narrative · worldbuilding</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:16px">
-          <div class="proj-status"><span class="sd sd-green"></span>complete</div>
-          <div class="proj-arrow">→</div>
-        </div>
-      </div>
-
-      <div class="proj reveal" data-color="gold" data-act="panel" data-id="covenant">
-        <div class="proj-idx">04</div>
-        <div>
-          <div class="proj-type gdd">MDD</div>
-          <div class="proj-title">Project: Covenant Of Three</div>
-          <div class="proj-desc">tactical rpg · mechanics design document</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:16px">
-          <div class="proj-status"><span class="sd sd-amber"></span>writing</div>
-          <div class="proj-arrow">→</div>
-        </div>
-      </div>
-
-      <div class="proj reveal" data-color="orange" data-act="panel" data-id="nemesis">
-        <div class="proj-idx">05</div>
-        <div>
-          <div class="proj-type mech">Mechanics System</div>
-          <div class="proj-title">Nemesis</div>
-          <div class="proj-desc">survival horror · inventory system</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:16px">
-          <div class="proj-status"><span class="sd sd-orange"></span>in dev</div>
-          <div class="proj-arrow">→</div>
-        </div>
-      </div>
-
-      <div class="proj reveal" data-color="orange" data-act="panel" data-id="solidenemy">
-        <div class="proj-idx">06</div>
-        <div>
-          <div class="proj-type mech">Mechanics System</div>
-          <div class="proj-title">Solid Enemy</div>
-          <div class="proj-desc">enemy ai · inventory system · items</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:16px">
-          <div class="proj-status"><span class="sd sd-orange"></span>in dev</div>
-          <div class="proj-arrow">→</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="current">
-    <div class="sec-head reveal">current project</div>
-    <div class="cur-card reveal">
-      <div>
-        <div class="cur-label">// actively working on</div>
-        <div class="cur-title">Solid Enemy</div>
-        <div class="cur-chips">
-          <span class="chip">Stealth / Action</span>
-          <span class="chip">Unreal Engine 5</span>
-          <span class="chip">Enemy AI</span>
-        </div>
-        <div class="cur-note">
-          A systems project centered on stealth enemy AI, inspired by Metal Gear Solid.<br>
-          Building the full guard loop — patrol routes, reaction to environmental sound, player search,<br>
-          raising and responding to alarms, and open fire on contact — alongside an inventory system and interactive items.
-        </div>
-      </div>
-      <div class="cur-right">
-        <div class="cur-status"><span class="sd sd-orange"></span> in dev</div>
-        <div class="cur-progress-label">Project progress</div>
-        <div class="cur-bar-bg"><div class="cur-bar-fill" style="width:70%"></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="future">
-    <div class="sec-head reveal">future projects</div>
-    <div class="future-list">
-
-      <div class="future-proj reveal" data-act="panel" data-id="cot">
-        <div class="future-idx">01</div>
-        <div>
-          <div class="future-type">Mechanics System</div>
-          <div class="future-title">Covenant Of Three</div>
-          <div class="future-desc">tactical turn-based RPG · role-specific playstyles</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:14px">
-          <div class="future-badge">planned</div>
-          <div class="future-arrow">→</div>
-        </div>
-      </div>
-
-      <div class="future-proj reveal" data-act="panel" data-id="whitewolf">
-        <div class="future-idx">02</div>
-        <div>
-          <div class="future-type">Mechanics System</div>
-          <div class="future-title">White Wolf</div>
-          <div class="future-desc">action RPG · character progression system</div>
-        </div>
-        <div style="display:flex;align-items:center;gap:14px">
-          <div class="future-badge">planned</div>
-          <div class="future-arrow">→</div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="sec-head reveal">contact</div>
-    <div class="contact-grid">
-      <div class="contact-item reveal">
-        <div class="ci-label">email</div>
-        <div class="ci-val"><!-- address is assembled by script.js so spam bots can't scrape it from the markup -->
-          <a id="mail-link" data-u="den.dz2004" data-d="gmail.com" target="_blank" rel="noopener noreferrer">den.dz2004 (at) gmail.com</a></div>
-      </div>
-      <div class="contact-item reveal">
-        <div class="ci-label">discord</div>
-        <div class="ci-val empty"><a href="https://discord.com/users/fallen_angel_6922" target="_blank" rel="noopener noreferrer">DeNYs</a></div>
-      </div>
-      <div class="contact-item reveal">
-        <div class="ci-label">steam</div>
-        <div class="ci-val empty"><a href="https://steamcommunity.com/profiles/76561199029068164/" target="_blank" rel="noopener noreferrer">fallen Angel</a></div>
-      </div>
-      <div class="contact-item reveal">
-        <div class="ci-label">linkedin</div>
-        <div class="ci-val empty"><a href="https://www.linkedin.com/in/denys-zaichenko-74b7bb29b/" target="_blank" rel="noopener noreferrer">Denys Zaichenko</a></div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="reveal">
-    <span class="ft">cd://zaichenko · 2026</span>
-    <span class="ft">open to work</span>
+    <div class="hint-right"><span>2026</span></div>
   </footer>
 
 </div>
 
-<script src="script.js?v=5"></script>
 </body>
 </html>
